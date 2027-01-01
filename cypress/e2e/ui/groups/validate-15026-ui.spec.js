@@ -86,11 +86,11 @@ describe("PR 15026 staff UI across viewport and theme", () => {
                 // Responsive DataTables may place hidden columns in an expandable child row.
                 if ($row.find("td.dtr-control").length && $row.hasClass("dtr-expanded") === false &&
                     (!$row.find('a[href^="tel:"]:visible').length || !$row.find('[data-bs-toggle="dropdown"]:visible').length)) {
-                    cy.wrap($row).find("td.dtr-control").first().click();
+                    cy.wrap($row).find("td.dtr-control").first().click(8, 8);
                 }
             });
             for (const [phone, href] of [[studentPhone, studentHref], [teacherPhone, teacherHref], [motherPhone, motherHref]]) {
-                cy.get("#sundayschool").contains(`a[href="${href}"]`, phone).should("exist");
+                cy.get("#sundayschool").find(`a[href="${href}"]`).filter(":visible").should("contain.text", phone);
             }
             cy.get(row).scrollIntoView();
             capture(`roster-${label}`);

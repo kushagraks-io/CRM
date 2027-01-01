@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 10
       - name: Verify application source unchanged
         run: |
           git merge-base --is-ancestor e0a8a8430c41b4fa464b0b9115a61360bb51a1cb HEAD
