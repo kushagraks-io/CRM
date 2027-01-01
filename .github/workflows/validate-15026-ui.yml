@@ -1,0 +1,54 @@
+name: ChurchCRM 15026 isolated browser validation
+on:
+  push:
+    branches: [validation/churchcrm-15026-ui-20270101]
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'kushagraks-io/CRM'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify application source unchanged
+        run: |
+          test "$(git rev-parse HEAD^)" = e0a8a8430c41b4fa464b0b9115a61360bb51a1cb
+          git diff --exit-code HEAD^ HEAD -- src webpack package.json package-lock.json docker
+      - uses: ./.github/actions/checkout-node-npm
+        with:
+          cache-cypress: 'true'
+      - uses: ./.github/actions/composer-install
+      - name: Build unchanged PR application
+        run: npm run build
+      - name: Start isolated fixture stack
+        run: |
+          bash scripts/ci/ci-test-image.sh pull-compose 8.4
+          node scripts/ci/docker-config.js docker/Config.root.php
+          node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-root
+      - uses: ./.github/actions/wait-for-server
+        with:
+          url: 'http://127.0.0.1/api/public/echo'
+          docker-compose-profile: ci-root
+          max-attempts: '30'
+      - name: Run submitted regression and browser validation
+        env:
+          CYPRESS_BASE_URL: http://127.0.0.1/
+          DATABASE_PORT: '3306'
+        run: |
+          npx cypress run --headless --browser chrome --config-file cypress/configs/docker-ui.config.ts --spec 'cypress/e2e/ui/groups/sundayschool-phone-links.spec.js,cypress/e2e/ui/groups/validate-15026-ui.spec.js' --reporter junit --reporter-options 'mochaFile=cypress/reports/validation-[hash].xml'
+      - name: Upload synthetic fixture screenshot evidence and results
+        if: always()
+        uses: ./.github/actions/upload-artifact
+        with:
+          name: churchcrm-15026-ui-evidence
+          path: |
+            cypress/screenshots/
+            cypress/reports/validation-*.xml
+          retention-days: '7'
+          if-no-files-found: warn
+      - name: Stop isolated stack
+        if: always()
+        run: npm run docker:ci:root:down
