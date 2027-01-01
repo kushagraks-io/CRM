@@ -37,7 +37,8 @@ $app->get('/dashboard', function (Request $request, Response $response): Respons
     }
 
     $currentUser = AuthenticationManager::getCurrentUser();
-    $isAdmin     = $currentUser->isAdmin();
+    $isAdmin                = $currentUser->isAdmin();
+    $canManageGroupSettings = $currentUser->canManageGroupSettings();
 
     $pageArgs = [
         'sRootPath'          => SystemURLs::getRootPath(),
@@ -49,7 +50,7 @@ $app->get('/dashboard', function (Request $request, Response $response): Respons
         'sPageHeaderButtons' => PageHeader::buttons(array_filter([
             ['label' => gettext('Group Reports'), 'url' => '/groups/reports', 'icon' => 'fa-file-lines'],
             $isAdmin ? ['label' => gettext('Group Properties'), 'url' => '/people/properties/g', 'icon' => 'fa-list'] : null,
-            $isAdmin ? ['label' => gettext('Group Types'), 'url' => '/admin/system/options?mode=grptypes', 'icon' => 'fa-tags'] : null,
+            $canManageGroupSettings ? ['label' => gettext('Group Types'), 'url' => '/admin/system/options?mode=grptypes', 'icon' => 'fa-tags'] : null,
         ])),
         'groupTypes'          => $groupTypes,
         'isAdmin'             => $isAdmin,

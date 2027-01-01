@@ -224,6 +224,12 @@ try {
         Assert::contains('groups.roles.manage', $keys([$role]), $role);
     }
     Assert::false(in_array('groups.roles.manage', $keys(['groups.manage']), true), 'Groups: Manage keeps exactly what it had');
+    // #14934: group types are their own access area, given to the office, the pastor and administrators.
+    foreach (['office-staff', 'pastor', 'administrator', 'legacy-administrator', 'groups.settings'] as $role) {
+        Assert::contains('groups.settings.manage', $keys([$role]), $role);
+    }
+    Assert::false(in_array('groups.settings.manage', $keys(['groups.manage']), true), 'Groups: Manage does not change group types');
+    Assert::false(in_array('groups.settings.manage', $keys(['groups.roles']), true), 'Groups: Member Roles does not change group types');
     Assert::false(in_array('notes.private.read', $keys(['notes']), true));
 
     // A role the church defines: what it grants follows its areas, whatever the editor holds.

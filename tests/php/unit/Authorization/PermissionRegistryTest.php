@@ -58,6 +58,7 @@ $catalog = [
     ['communication.log.read', null, 'sensitive'],
     ['notes.private.read', null, 'sensitive'],
     ['groups.roles.manage', null, 'ordinary'],
+    ['groups.settings.manage', null, 'ordinary'],
     ['people.register.update', null, 'ordinary'],
     ['people.register.read', null, 'sensitive'],
 ];
@@ -69,7 +70,7 @@ foreach ($catalog as [$key, $module, $sensitivity]) {
     Assert::same($key, $definition->key, $key);
     Assert::same($module, $definition->module, $key);
     Assert::same($sensitivity, $definition->sensitivity, $key);
-    Assert::same(in_array($key, ['system.backup', 'sundayschool.events.manage'], true) ? '7.10.0' : '7.9.0', $definition->since, $key);
+    Assert::same(in_array($key, ['system.backup', 'sundayschool.events.manage', 'groups.settings.manage'], true) ? '7.10.0' : '7.9.0', $definition->since, $key);
     $keys[] = $key;
 }
 
@@ -134,6 +135,14 @@ Assert::same(
 );
 Assert::contains('finance.settings.manage', $held('finance-manager'));
 Assert::notContains('finance.settings.manage', $held('finance'));
+Assert::contains('groups.settings.manage', $held('office-staff'));
+Assert::contains('groups.settings.manage', $held('pastor'));
+Assert::contains('groups.settings.manage', $held('administrator'));
+Assert::contains('groups.settings.manage', $held('legacy-administrator'));
+Assert::same(['groups.settings.manage'], $held('groups.settings'));
+Assert::notContains('groups.settings.manage', $held('groups.manage'));
+Assert::notContains('groups.settings.manage', $held('groups.roles'));
+Assert::notContains('groups.settings.manage', $held('sunday-school-teacher'));
 Assert::contains('export.people', $held('office-staff'));
 Assert::contains('export.people', $held('pastor'));
 Assert::notContains('notes.read', $held('office-staff'));

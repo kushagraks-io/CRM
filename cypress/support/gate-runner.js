@@ -50,7 +50,11 @@ export function runPageGates(persona, audience = "standard") {
             it(`${row.id} ${allowed ? "opens" : "is refused"} ${row.page}`, () => {
                 cy.visit(row.page, { failOnStatusCode: false });
                 if (allowed) {
-                    cy.location("pathname").should("include", row.page.replace(/\/$/, ""));
+                    const [path, query] = row.page.split("?");
+                    cy.location("pathname").should("include", path.replace(/\/$/, ""));
+                    if (query) {
+                        cy.location("search").should("include", query);
+                    }
                     cy.location("pathname").should("not.include", "/v2/access-denied");
                 } else {
                     cy.url().should("include", "/v2/access-denied");

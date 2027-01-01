@@ -29,31 +29,32 @@ foreach (['/export/csv', '/api/database/people/export/chmeetings'] as $path) {
     Assert::same('export.people', $permission('/admin' . $path, '/admin'), $path);
     Assert::same('export.people', $permission('/crm/admin' . $path, '/crm/admin'), $path);
 }
-Assert::same('groups.roles.manage', $permission('/admin/system/options', '/admin'));
-Assert::same('groups.roles.manage', $permission('/crm/admin/system/options', '/crm/admin'));
+Assert::null($permission('/admin/system/options', '/admin'));
+Assert::null($permission('/crm/admin/system/options', '/crm/admin'));
+Assert::same('groups.roles.manage', $permission('/admin/system/options', '/admin', 'GET', ['mode' => 'grproles']));
+Assert::same('groups.roles.manage', $permission('/crm/admin/system/options', '/crm/admin', 'GET', ['mode' => 'grproles']));
+Assert::same('groups.settings.manage', $permission('/admin/system/options', '/admin', 'GET', ['mode' => 'grptypes']));
+Assert::same('groups.settings.manage', $permission('/crm/admin/system/options', '/crm/admin', 'GET', ['mode' => 'grptypes']));
+Assert::null($permission('/admin/system/options', '/admin', 'GET', ['mode' => 'famroles']));
+Assert::null($permission('/admin/system/options', '/admin', 'GET', ['mode' => ['grptypes']]));
 foreach (['POST', 'PATCH', 'DELETE', 'post'] as $method) {
     foreach (['/api/options/12', '/api/options/12/3', '/api/options/12/3/reorder', '/api/options/12/3/default'] as $path) {
         Assert::same('groups.roles.manage', $permission('/admin' . $path, '/admin', $method), $method . ' ' . $path);
     }
+    foreach (['/api/options/3', '/api/options/3/1', '/api/options/3/1/reorder'] as $path) {
+        Assert::same('groups.settings.manage', $permission('/admin' . $path, '/admin', $method), $method . ' ' . $path);
+    }
+    Assert::same('groups.roles.manage', $permission('/admin/api/options/3/1/default', '/admin', $method), $method . ' default');
 }
 foreach (['/api/options/12', '/api/options/12/3'] as $path) {
     Assert::null($permission('/admin' . $path, '/admin'), 'GET ' . $path);
     Assert::null($permission('/admin' . $path, '/admin', 'GET'), 'GET ' . $path);
 }
-foreach (['/api/options', '/api/options/12/3/move', '/api/options/12/3/default/x', '/api/options/x', '/system/options/'] as $path) {
-    Assert::null($permission('/admin' . $path, '/admin', 'POST'), 'POST ' . $path);
+foreach (['/api/options/3', '/api/options/3/1', '/api/options/3/1/reorder'] as $path) {
+    Assert::same('groups.settings.manage', $permission('/admin' . $path, '/admin'), 'GET ' . $path);
+    Assert::same('groups.settings.manage', $permission('/admin' . $path, '/admin', 'GET'), 'GET ' . $path);
 }
-Assert::same('groups.roles.manage', $permission('/admin/system/options', '/admin'));
-Assert::same('groups.roles.manage', $permission('/crm/admin/system/options', '/crm/admin'));
-foreach (['POST', 'PATCH', 'DELETE', 'post'] as $method) {
-    foreach (['/api/options/12', '/api/options/12/3', '/api/options/12/3/reorder', '/api/options/12/3/default'] as $path) {
-        Assert::same('groups.roles.manage', $permission('/admin' . $path, '/admin', $method), $method . ' ' . $path);
-    }
-}
-foreach (['/api/options/12', '/api/options/12/3'] as $path) {
-    Assert::null($permission('/admin' . $path, '/admin'), 'GET ' . $path);
-    Assert::null($permission('/admin' . $path, '/admin', 'GET'), 'GET ' . $path);
-}
+Assert::null($permission('/admin/api/options/3/1/default', '/admin', 'GET'), 'GET default');
 foreach (['/api/options', '/api/options/12/3/move', '/api/options/12/3/default/x', '/api/options/x', '/system/options/'] as $path) {
     Assert::null($permission('/admin' . $path, '/admin', 'POST'), 'POST ' . $path);
 }

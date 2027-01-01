@@ -68,4 +68,22 @@ export const ADMIN_GATES = [
         allow: ["church-admin"],
         deny: except(STAFF, "church-admin"),
     },
+    {
+        id: "group-types",
+        audience: "admin",
+        classification: "configuration",
+        api: { method: "GET", url: "/admin/api/options/3" },
+        page: "/admin/system/options?mode=grptypes",
+        allow: ["church-admin", "core-administrator"],
+        deny: except(STAFF, "church-admin"),
+    },
+    {
+        id: "group-types-write",
+        audience: "admin",
+        classification: "configuration",
+        api: { method: "POST", url: "/admin/api/options/3", body: { name: "Gate must not create this group type" } },
+        denyOnly: true,
+        allow: ["church-admin", "core-administrator"],
+        deny: except(STAFF, "church-admin"),
+    },
 ];

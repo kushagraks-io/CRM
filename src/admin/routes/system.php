@@ -126,9 +126,14 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $customListId = (int) ($queryParams['ListID'] ?? 0);
         $currentUser = AuthenticationManager::getCurrentUser();
         $isAdmin = $currentUser->isAdmin();
-        // Only the Group Member Roles Editor opens to groups.roles.manage; every other list stays with administrators.
-        if (!$isAdmin && $mode !== 'grproles') {
-            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=groups.roles.manage');
+        // Group member roles and group types each open to their own permission. Every other list stays with administrators.
+        $allowed = $isAdmin
+            || ($mode === 'grproles' && $currentUser->canManageGroupRoles())
+            || ($mode === 'grptypes' && $currentUser->canManageGroupSettings());
+        if (!$allowed) {
+            $deniedRole = $mode === 'grptypes' ? 'groups.settings.manage' : 'groups.roles.manage';
+
+            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=' . $deniedRole);
         }
         if ($mode === 'grproles' && $customListId === 0) {
             $firstGroup = GroupQuery::create()->orderByName()->findOne();
@@ -184,6 +189,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'famroles', 'famcustom', 'classes', 'custom', 'grades' => [gettext('People'), '/people/dashboard'],
             default => [gettext('Admin'), '/admin/'],
         };
+        // A group-types editor who cannot open the groups dashboard gets a label, not a dead link.
+        if ($mode === 'grptypes' && !$currentUser->isManageGroupsEnabled()) {
+            $breadcrumbParent = [gettext('Groups')];
+        }
         $pageArgs = [
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => $listConfig['title'],

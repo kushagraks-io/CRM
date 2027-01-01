@@ -18,12 +18,15 @@ use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteCollectorProxy;
 
 /**
- * The option list writes serve every list, and administrators keep all of them. A login that is
- * not an administrator reaches them only with groups.roles.manage, and only for a group's role list.
+ * The option list writes serve every list, and administrators keep all of them. Group types
+ * (list 3) also open to groups.settings.manage. A group's role list also opens to groups.roles.manage.
  */
 $requireOptionListWrite = function (Request $request, int $listId): void {
     $user = AuthenticationManager::getCurrentUser();
     if ($user->isAdmin()) {
+        return;
+    }
+    if ($listId === 3 && $user->canManageGroupSettings()) {
         return;
     }
     if (!$user->canManageGroupRoles() || GroupQuery::create()->findOneByRoleListId($listId) === null) {
