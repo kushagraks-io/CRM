@@ -13,10 +13,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 3
       - name: Verify application source unchanged
         run: |
-          test "$(git rev-parse HEAD^)" = e0a8a8430c41b4fa464b0b9115a61360bb51a1cb
-          git diff --exit-code HEAD^ HEAD -- src webpack package.json package-lock.json docker
+          git merge-base --is-ancestor e0a8a8430c41b4fa464b0b9115a61360bb51a1cb HEAD
+          git diff --exit-code e0a8a8430c41b4fa464b0b9115a61360bb51a1cb HEAD -- src webpack package.json package-lock.json docker
       - uses: ./.github/actions/checkout-node-npm
         with:
           cache-cypress: 'true'
